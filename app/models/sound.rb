@@ -85,5 +85,9 @@ class Sound
     new(name: "yodel", text: "📣🗻🙉")
   ]
 
-  INDEX = BUILTIN.index_by(&:name)
+  CUSTOM = [
+    new(name: "eventually", text: "eventually…")
+  ]
+
+  INDEX = (BUILTIN + CUSTOM).index_by(&:name)
 end
