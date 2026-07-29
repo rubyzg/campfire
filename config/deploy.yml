@@ -1,0 +1,96 @@
+# Name of your application. Used to uniquely configure containers.
+service: campfire
+
+# Name of the container image.
+image: rubyzg/campfire
+
+# Deploy to these servers.
+servers:
+  web:
+    - shire
+
+# Enable SSL auto certification via Let's Encrypt (and allow for multiple apps on one server).
+# If using something like Cloudflare, it is recommended to set encryption mode 
+# in Cloudflare's SSL/TLS setting to "Full" to enable end-to-end encryption. 
+proxy:
+  ssl: true
+  host: chat.rubyzg.org
+  healthcheck:
+    path: /up
+    interval: 6
+    timeout: 10
+
+# Credentials for your image host.
+registry:
+  server: ghcr.io
+  username: <%= ENV["GITHUB_USERNAME"] || `gh auth status`.scan(/github.com account ([^\s]+)\s/).flatten.first %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Configure builder setup.
+builder:
+  arch: amd64
+  args:
+    APP_VERSION: "1.0.0.rubyzg"
+    GIT_REVISION: <%= `git rev-parse HEAD` %>
+
+# Inject ENV variables into containers (secrets come from .kamal/secrets).
+env:
+  clear:
+    DISABLE_SSL: "YES" # The proxy will terminate SSL, no need for Thruster to do the same
+    SSL_DOMAIN: "chat.rubyzg.org"
+  secret:
+    - SECRET_KEY_BASE
+    - VAPID_PRIVATE_KEY
+    - VAPID_PUBLIC_KEY
+
+# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
+# "bin/kamal logs -r job" will tail logs from the first server in the job section.
+#
+# aliases:
+#   shell: app exec --interactive --reuse "bash"
+
+# Use a different ssh user than root
+#
+ssh:
+  user: ubuntu
+
+# Use a persistent storage volume.
+volumes:
+  - "/home/ubuntu/container_data/campfire/storage/:/rails/storage"
+
+# Bridge fingerprinted assets, like JS and CSS, between versions to avoid
+# hitting 404 on in-flight requests. Combines all files from new and old
+# version inside the asset_path.
+#
+# asset_path: /app/public/assets
+
+# Configure rolling deploys by setting a wait time between batches of restarts.
+#
+# boot:
+#   limit: 10 # Can also specify as a percentage of total hosts, such as "25%"
+#   wait: 2
+
+# Use accessory services (secrets come from .kamal/secrets).
+#
+# accessories:
+#   db:
+#     image: mysql:8.0
+#     host: 192.168.0.2
+#     port: 3306
+#     env:
+#       clear:
+#         MYSQL_ROOT_HOST: '%'
+#       secret:
+#         - MYSQL_ROOT_PASSWORD
+#     files:
+#       - config/mysql/production.cnf:/etc/mysql/my.cnf
+#       - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
+#     directories:
+#       - data:/var/lib/mysql
+#   redis:
+#     image: redis:7.0
+#     host: 192.168.0.2
+#     port: 6379
+#     directories:
+#       - data:/data

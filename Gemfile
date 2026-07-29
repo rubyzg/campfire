@@ -45,6 +45,9 @@ gem "kredis"
 gem "platform_agent"
 gem "thruster"
 
+# Deployment
+gem "kamal", ">= 2"
+
 group :development, :test do
   gem "debug"
   gem "rubocop-rails-omakase", require: false
