@@ -12,7 +12,7 @@ gem "sqlite3"
 gem "redis", "~> 5.4"
 
 # Deployment
-gem "puma", "~> 7.2", ">= 7.2.1"
+gem "puma", "~> 8.0"
 
 # Jobs
 gem "resque", "~> 2.7.0"
@@ -43,11 +43,10 @@ gem "rqrcode"
 gem "rails_autolink"
 gem "geared_pagination"
 gem "jbuilder"
-gem "net-http-persistent"
 gem "surfguard", github: "basecamp/surfguard" # The SSRF address policy behind RestrictedHTTP
-gem "kredis"
 gem "platform_agent"
 gem "thruster"
+gem "rubyzip", require: "zip"
 
 # Deployment
 gem "kamal", ">= 2"
@@ -58,6 +57,10 @@ group :development, :test do
   gem "bundler-audit", require: false
   gem "faker", require: false
   gem "brakeman", require: false
+end
+
+group :development do
+  gem "mailbin"
 end
 
 group :test do

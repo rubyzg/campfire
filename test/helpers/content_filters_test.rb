@@ -1,7 +1,7 @@
 require "test_helper"
 
 class ContentFiltersTest < ActionView::TestCase
-  include MessagesHelper, ERB::Util
+  include CustomEmojisHelper, MessagesHelper, ERB::Util
   test "entire message contains an unfurled URL" do
     text = "https://basecamp.com/"
     message = Message.create! room: rooms(:pets), body: unfurled_message_body_for_basecamp(text), client_message_id: "0015", creator: users(:jason)
@@ -89,6 +89,14 @@ class ContentFiltersTest < ActionView::TestCase
     assert_equal "Hello World", filtered.to_html
   end
 
+  test "message contains forbidden tags nested in allowed ones or holding allowed ones" do
+    body = %(<p>keep</p><svg><a href="https://example.com/">gone</a></svg><iframe src="https://example.com/"></iframe><div><script>alert(1)</script>ok</div>)
+    message = Message.create! room: rooms(:pets), body: body, client_message_id: "0015", creator: users(:jason)
+
+    filtered = ContentFilters::TextMessagePresentationFilters.apply(message.body.body)
+    assert_equal "<p>keep</p><div>ok</div>", filtered.to_html
+  end
+
   test "message with a link using an unsafe URI scheme" do
     message = Message.create! room: rooms(:pets), body: '<div><a href="javascript:alert(1)">x</a></div>', client_message_id: "0015", creator: users(:jason)
 
@@ -172,7 +180,7 @@ class ContentFiltersTest < ActionView::TestCase
 
     filtered = ContentFilters::TextMessagePresentationFilters.apply(message.body.body).to_html
 
-    assert_equal body, filtered
+    assert_dom_equal body, filtered
     assert_match %r{<table>.*<th><p>Name</p></th>.*<td><p>Jason</p></td>}m, message_presentation(message)
   end
 
